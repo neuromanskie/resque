@@ -342,6 +342,15 @@ You can also mount Resque on a subpath in your existing Rails app by adding `req
 mount Resque::Server.new, :at => "/resque"
 ```
 
+#### JSON API
+
+For command line tools and custom front ends there is also a JSON API, which
+`resque-web` serves at `/api`. It needs a token:
+
+    $ RESQUE_API_TOKEN=secret resque-web
+
+See [docs/API.md](docs/API.md).
+
 Jobs
 ----
 

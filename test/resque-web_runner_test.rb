@@ -37,6 +37,14 @@ describe 'Resque::WebRunner' do
         assert_equal @runner.app, Resque::Server
       end
 
+      it "serves the API beside the app" do
+        @runner.rack_handler.expects(:run).with do |app, *|
+          request = Rack::MockRequest.new(app)
+          request.get('/stats.txt').ok? && request.get('/api/').status == 401
+        end
+        @runner.run!
+      end
+
       it "sets app name" do
         assert_equal @runner.app_name, 'resque-web'
         assert_equal @runner.filesystem_friendly_app_name, 'resque_web'

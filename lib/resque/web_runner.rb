@@ -8,6 +8,7 @@ begin
 rescue LoadError
 end
 require 'resque/server'
+require 'resque/api'
 
 # only used with `bin/resque-web`
 # https://github.com/resque/resque/pull/1780
@@ -183,7 +184,8 @@ module Resque
     def run!
       logger.info "Running with Rack handler: #{@rack_handler.inspect}"
 
-      rack_handler.run app, :Host => host, :Port => port do |server|
+      rack_app = Rack::URLMap.new("/" => app, "/api" => Resque::API)
+      rack_handler.run rack_app, :Host => host, :Port => port do |server|
         kill_commands.each do |command|
           trap(command) do
             ## Use thins' hard #stop! if available, otherwise just #stop
