@@ -110,6 +110,15 @@ module Resque
       change_failures(:removed) { |failure| 'not_found' unless failure.remove }
     end
 
+    post '/failures/clear' do
+      # Ignoring a filter or IDs would remove far more than was asked for.
+      narrowed = !request.query_string.empty? || !['', '{}'].include?(request.body&.read.to_s.strip)
+      refuse 400, 'Clearing removes all failures, so it takes no filters or IDs' if narrowed
+
+      Resque::Failure.clear
+      204
+    end
+
     get '/workers' do
       ids = Resque.data_store.worker_ids.sort
       values = ids.empty? ? {} : Resque.data_store.workers_map(ids + ids.map { |id| "#{id}:started" })

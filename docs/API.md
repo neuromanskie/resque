@@ -57,6 +57,7 @@ Endpoints
 | `GET /failures/:id` | One failure, with its backtrace |
 | `POST /failures/retry` | Retry failures |
 | `POST /failures/remove` | Remove failures |
+| `POST /failures/clear` | Remove all failures, including any that came in since you last looked. Takes no filters |
 
 `limit` is 100 unless given, and at most 1000. Escape slashes in queue names as
 `%2F`. Times are ISO 8601 in UTC. Writes have to be sent as `application/json`,
@@ -117,6 +118,8 @@ than many requests with one.
 Limits
 ------
 
+* Failed jobs can be retried, but new jobs can't be enqueued. That would let a
+  token run any job class with any arguments.
 * Failures have to be in Redis. With another failure backend that has its own
   URL, the failure endpoints answer with 501.
 * Failure times are stored with a time zone abbreviation, and some of those are

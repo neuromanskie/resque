@@ -225,6 +225,20 @@ describe Resque::API do
         assert_equal 2, Resque.size(:jobs)
         assert_equal ids[0..1], list_failures('?retried=true').map { |failure| failure['id'] }
       end
+
+      it "clears all failures, but not when asked for only some" do
+        ['mail', 'jobs'].each { |queue| fail_job(queue: queue) }
+
+        [['?queue=mail', ''], ['', '{"ids": ["1"]}']].each do |query, body|
+          post "/failures/clear#{query}", body
+          assert_equal 400, last_response.status
+        end
+        assert_equal 2, Resque::Failure.count
+
+        post '/failures/clear'
+        assert_equal 204, last_response.status
+        assert_equal 0, Resque::Failure.count
+      end
     end
   end
 
